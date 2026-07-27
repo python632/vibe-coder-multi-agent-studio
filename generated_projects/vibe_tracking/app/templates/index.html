@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+    <div class="vibe-card">
+        <h2>Welcome to Your Vibe Tracker</h2>
+        <p>Start recording your moods and track how you've been feeling over time.</p>
+        <p>Use the navigation above to add new vibes or view your past records.</p>
+    </div>
+
+    <div class="vibe-card">
+        <h3>Quick Stats</h3>
+        <p>Total vibes recorded: {{ vibes|length if vibes else 0 }}</p>
+        {% if vibes %}
+            <p>Most recent mood:
+                <span class="mood-badge {% if vibes[0].mood == 'happy' %}mood-happy
+                {% elif vibes[0].mood == 'sad' %}mood-sad
+                {% elif vibes[0].mood == 'neutral' %}mood-neutral
+                {% else %}mood-angry{% endif %}">
+                {{ vibes[0].mood|capitalize }}
+            </span>
+            </p>
+        {% endif %}
+    </div>
+{% endblock %}

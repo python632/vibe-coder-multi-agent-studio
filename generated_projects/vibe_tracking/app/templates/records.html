@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}My Vibes{% endblock %}
+
+{% block content %}
+    <h2>Your Vibe Records</h2>
+
+    {% if vibes %}
+        {% for vibe in vibes %}
+            <div class="vibe-card">
+                <div class="mood-badge
+                    {% if vibe.mood == 'happy' %}mood-happy
+                    {% elif vibe.mood == 'sad' %}mood-sad
+                    {% elif vibe.mood == 'neutral' %}mood-neutral
+                    {% else %}mood-angry{% endif %}">
+                    {{ vibe.mood|capitalize }}
+                </div>
+                <p class="vibe-intensity">Intensity: {{ vibe.intensity }}/10</p>
+                <p>{{ vibe.notes if vibe.notes else 'No notes recorded' }}</p>
+                <small>{{ vibe.created_at.strftime('%b %d, %Y %I:%M %p') }}</small>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="vibe-card">
+            <p>No vibes recorded yet. <a href="{{ url_for('main.add_record') }}">Add your first one!</a></p>
+        </div>
+    {% endif %}
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Vibe{% endblock %}
+
+{% block content %}
+    <h2>Add New Vibe</h2>
+
+    <form method="POST" action="{{ url_for('main.add_record') }}">
+        <div class="form-group">
+            <label for="mood">Mood:</label>
+            <select id="mood" name="mood" required>
+                <option value="happy">Happy</option>
+                <option value="sad">Sad</option>
+                <option value="neutral">Neutral</option>
+                <option value="angry">Angry</option>
+                <option value="excited">Excited</option>
+                <option value="anxious">Anxious</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="intensity">Intensity (1-10):</label>
+            <input type="number" id="intensity" name="intensity" min="1" max="10" required>
+        </div>
+
+        <div class="form-group">
+            <label for="notes">Notes (optional):</label>
+            <textarea id="notes" name="notes" rows="4"></textarea>
+        </div>
+
+        <button type="submit" class="add-record-btn">Save Vibe</button>
+    </form>
+{% endblock %}
