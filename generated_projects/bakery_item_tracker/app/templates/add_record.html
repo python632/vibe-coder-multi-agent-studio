@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}Add New Item{% endblock %}
+
+{% block content %}
+    <h2>Add New Bakery Item</h2>
+
+    <form method="POST" action="{{ url_for('main.add_record') }}">
+        <div class="form-group">
+            <label for="name">Item Name:</label>
+            <input type="text" id="name" name="name" class="form-control" required>
+        </div>
+
+        <div class="form-group">
+            <label for="type">Item Type:</label>
+            <select id="type" name="type" class="form-control" required>
+                <option value="Bread">Bread</option>
+                <option value="Pastry">Pastry</option>
+                <option value="Cake">Cake</option>
+                <option value="Cookie">Cookie</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="quantity">Quantity:</label>
+            <input type="number" id="quantity" name="quantity" class="form-control" min="0" required>
+        </div>
+
+        <div class="form-group">
+            <label for="price">Price ($):</label>
+            <input type="number" id="price" name="price" class="form-control" step="0.01" min="0" required>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Description:</label>
+            <textarea id="description" name="description" class="form-control" rows="3"></textarea>
+        </div>
+
+        <button type="submit" class="btn">Add Item</button>
+        <a href="{{ url_for('main.index') }}" class="btn">Cancel</a>
+    </form>
+{% endblock %}

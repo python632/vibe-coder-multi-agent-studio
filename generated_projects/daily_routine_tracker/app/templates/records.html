@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Your Routines{% endblock %}
+
+{% block content %}
+    <h2>Your Daily Routines</h2>
+
+    {% if routines %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Activity</th>
+                    <th>Start Time</th>
+                    <th>End Time</th>
+                    <th>Date</th>
+                    <th>Notes</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for routine in routines %}
+                <tr>
+                    <td>{{ routine.activity }}</td>
+                    <td>{{ routine.start_time.strftime('%H:%M') }}</td>
+                    <td>{{ routine.end_time.strftime('%H:%M') }}</td>
+                    <td>{{ routine.date.strftime('%Y-%m-%d') }}</td>
+                    <td>{{ routine.notes if routine.notes else '-' }}</td>
+                    <td>
+                        <a href="{{ url_for('main.delete', id=routine.id) }}">Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No routines found. <a href="{{ url_for('main.add_record') }}">Add your first routine</a>.</p>
+    {% endif %}
+{% endblock %}

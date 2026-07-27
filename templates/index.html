@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Multi-Agent Coding Studio - Vibe Coder Edition</title>
+    <!-- Google Fonts: Poppins -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Socket.IO Client -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.2/socket.io.min.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+        }
+        @keyframes vibrantMesh {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .live-vibrant-bg {
+            background: linear-gradient(135deg, #1a0b2e, #11183b, #0f1c3f, #1e0933);
+            background-size: 300% 300%;
+            animation: vibrantMesh 12s ease infinite;
+        }
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 25px rgba(192, 132, 252, 0.2); }
+            50% { box-shadow: 0 0 35px rgba(56, 189, 248, 0.4); }
+        }
+        .vibe-card {
+            animation: pulse-glow 4s infinite ease-in-out;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* New Hover Animation for Cards */
+        .vibe-card:hover, .interactive-card:hover {
+            transform: translateY(-4px) scale(1.01);
+            border-color: rgba(56, 189, 248, 0.5);
+            box-shadow: 0 12px 35px -10px rgba(192, 132, 252, 0.35);
+        }
+        .interactive-card {
+            transition: all 0.3s ease;
+        }
+        .glow-text {
+            text-shadow: 0 0 12px rgba(192, 132, 252, 0.5), 0 0 25px rgba(56, 189, 248, 0.3);
+        }
+    </style>
+</head>
+<body class="live-vibrant-bg text-slate-100 min-h-screen flex selection:bg-purple-500 selection:text-white">
+
+    <!-- Left Sidebar -->
+    <aside class="w-64 bg-[#110c22]/85 backdrop-blur-2xl border-r border-purple-500/20 flex flex-col justify-between hidden md:flex shrink-0 shadow-2xl">
+        <div>
+            <!-- Sidebar Header / Logo -->
+            <div class="p-5 flex items-center gap-3 border-b border-purple-500/20">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-purple-500 to-cyan-400 flex items-center justify-center text-white font-bold shadow-lg shadow-purple-500/40 animate-pulse">
+                    ⚡
+                </div>
+                <span class="font-bold text-sm tracking-wide bg-gradient-to-r from-purple-300 via-indigo-200 to-cyan-300 bg-clip-text text-transparent glow-text">
+                    Vibe Coder Studio
+                </span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-3 space-y-1.5">
+                <button onclick="switchTab('studio')" id="nav-studio" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-purple-600/20 text-purple-200 font-semibold text-sm border border-purple-500/30 shadow-inner transition-all duration-300 text-left">
+                    <span>⚡</span> Studio
+                </button>
+                <button onclick="switchTab('projects')" id="nav-projects" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-cyan-300 transition-all duration-300 text-sm font-medium text-left">
+                    <span>📁</span> Projects
+                </button>
+                <button onclick="switchTab('agents')" id="nav-agents" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-cyan-300 transition-all duration-300 text-sm font-medium text-left">
+                    <span>👥</span> Agents
+                </button>
+                <button onclick="switchTab('settings')" id="nav-settings" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-cyan-300 transition-all duration-300 text-sm font-medium text-left">
+                    <span>⚙️</span> Settings
+                </button>
+            </nav>
+        </div>
+
+        <!-- Sidebar Bottom / Agents Status Box -->
+        <div class="p-4 border-t border-purple-500/20 bg-[#0d091a]/70">
+            <div class="text-[11px] font-bold text-purple-300 mb-3 uppercase tracking-wider flex items-center gap-1.5">
+                <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span> Active Agents
+            </div>
+            <div class="space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 flex items-center gap-2"><span>📐</span> Architect</span>
+                    <span class="w-2 h-2 rounded-full bg-purple-400 shadow-sm shadow-purple-400/90 animate-pulse"></span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 flex items-center gap-2"><span>💻</span> Coder</span>
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-sm shadow-cyan-400/90 animate-pulse"></span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                    <span class="text-slate-300 flex items-center gap-2"><span>🔍</span> Debugger</span>
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/90 animate-pulse"></span>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- Top Header Bar -->
+        <header class="h-16 border-b border-purple-500/20 bg-[#160e2b]/60 backdrop-blur-2xl px-6 flex items-center justify-between shrink-0 shadow-lg">
+            <div>
+                <h1 id="header-title" class="text-base font-bold bg-gradient-to-r from-purple-300 via-indigo-200 to-cyan-300 bg-clip-text text-transparent glow-text flex items-center gap-2 tracking-wide">
+                    Autonomous AI Multi-Agent Coding Studio
+                </h1>
+                <p id="header-subtitle" class="text-xs text-slate-400">Describe your vibe & idea, and AI agents will code it together live.</p>
+            </div>
+            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-semibold shadow-sm shadow-cyan-500/20">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
+                READY TO VIBE
+            </div>
+        </header>
+
+        <!-- Main Body Area with Dynamic Tab Views -->
+        <main class="flex-1 p-6 flex flex-col gap-6 overflow-y-auto">
+            
+            <!-- TAB 1: STUDIO (Default View) -->
+            <div id="view-studio" class="flex flex-col gap-6 flex-1">
+                <!-- Input Section with Glassmorphism -->
+                <div class="bg-[#1b1238]/80 backdrop-blur-xl border border-purple-500/30 p-5 rounded-2xl shadow-2xl vibe-card flex flex-col gap-3">
+                    <label for="prompt" class="text-xs font-bold uppercase tracking-wider text-purple-200 flex items-center gap-2">
+                        <span>✨</span> Enter Project Prompt:
+                    </label>
+                    <textarea id="prompt" rows="3" class="w-full bg-[#0d091b]/90 border border-purple-500/30 rounded-xl p-4 text-sm text-slate-100 focus:outline-none focus:border-cyan-400 focus:ring-1 focus:ring-cyan-400 transition-all resize-none placeholder-slate-400 shadow-inner" placeholder="e.g., Build a cyberpunk style portfolio web app with animated neon cards and interactive skills matrix..."></textarea>
+                    
+                    <div class="flex justify-end items-center">
+                        <button onclick="startWorkflow()" id="start-btn" class="bg-gradient-to-r from-purple-600 via-indigo-600 to-cyan-500 hover:from-purple-500 hover:to-cyan-400 active:scale-95 transition-all duration-300 font-bold text-sm py-2.5 px-6 rounded-xl shadow-lg shadow-purple-600/40 flex items-center gap-2 text-white">
+                            <span>Run Agents</span> 🚀
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Terminal / Logs Section -->
+                <div class="bg-[#1b1238]/80 backdrop-blur-xl border border-purple-500/30 p-5 rounded-2xl shadow-2xl interactive-card flex-1 flex flex-col min-h-[400px]">
+                    <div class="flex items-center justify-between mb-3">
+                        <h2 class="text-sm font-bold text-purple-200 flex items-center gap-2">
+                            <span>💻</span> Live Agent Collaboration Terminal
+                        </h2>
+                        <span class="text-xs text-cyan-300 font-mono bg-cyan-500/10 px-2.5 py-1 rounded-md border border-cyan-500/20 shadow-sm">Socket.IO Live</span>
+                    </div>
+
+                    <!-- Unchanged terminal ID required by your original JS logic -->
+                    <div id="terminal" class="flex-1 bg-[#0b0717]/95 border border-purple-500/20 rounded-xl p-4 font-mono text-xs overflow-y-auto max-h-[550px] flex flex-col gap-2.5 shadow-inner">
+                        <span class="text-slate-400">[System] System ready. Enter a prompt to start workflow...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PROJECTS -->
+            <div id="view-projects" class="hidden flex-col gap-4 flex-1">
+                <div class="bg-[#1b1238]/80 backdrop-blur-xl border border-purple-500/30 p-6 rounded-2xl shadow-2xl interactive-card">
+                    <h2 class="text-lg font-bold text-purple-200 mb-2 flex items-center gap-2"><span>📁</span> Generated Projects Directory</h2>
+                    <p class="text-xs text-slate-400 mb-6">List of all autonomous applications built by your multi-agent architecture.</p>
+                    
+                    <!-- Projects Grid Container with ID for Dynamic Appending -->
+                    <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex flex-col justify-between gap-3 interactive-card">
+                            <div>
+                                <span class="text-[10px] bg-purple-500/20 text-purple-300 px-2.5 py-1 rounded-full font-semibold border border-purple-500/30">Flask / Python</span>
+                                <h3 class="font-bold text-sm text-slate-100 mt-2">MediQueue Management System</h3>
+                                <p class="text-xs text-slate-400 mt-1">Smart clinic outpatient queue tracking system with live dashboard.</p>
+                            </div>
+                            <div class="flex justify-between items-center text-xs pt-2 border-t border-purple-900/40">
+                                <span class="text-emerald-400 font-medium">● Status: Completed</span>
+                                <span class="text-purple-300 font-mono">10 Files Generated</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex flex-col justify-between gap-3 interactive-card">
+                            <div>
+                                <span class="text-[10px] bg-cyan-500/20 text-cyan-300 px-2.5 py-1 rounded-full font-semibold border border-cyan-500/30">Full-Stack Web</span>
+                                <h3 class="font-bold text-sm text-slate-100 mt-2">CampusPulse Activity Hub</h3>
+                                <p class="text-xs text-slate-400 mt-1">University student life and campus activity management framework.</p>
+                            </div>
+                            <div class="flex justify-between items-center text-xs pt-2 border-t border-purple-900/40">
+                                <span class="text-emerald-400 font-medium">● Status: Verified</span>
+                                <span class="text-cyan-300 font-mono">10 Files Generated</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: AGENTS -->
+            <div id="view-agents" class="hidden flex-col gap-4 flex-1">
+                <div class="bg-[#1b1238]/80 backdrop-blur-xl border border-purple-500/30 p-6 rounded-2xl shadow-2xl interactive-card">
+                    <h2 class="text-lg font-bold text-purple-200 mb-2 flex items-center gap-2"><span>👥</span> Multi-Agent Team Profiles</h2>
+                    <p class="text-xs text-slate-400 mb-6">Autonomous cooperative intelligence roles powering your pipeline.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex flex-col gap-3 interactive-card">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-purple-600/20 border border-purple-500/40 flex items-center justify-center text-lg">📐</div>
+                                <div>
+                                    <h3 class="font-bold text-sm text-purple-300">Architect Agent</h3>
+                                    <span class="text-[10px] text-slate-400">System Design & Blueprints</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">Analyzes prompt requirements, designs clean domain architecture, and structures modular file layouts.</p>
+                        </div>
+
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex flex-col gap-3 interactive-card">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-cyan-600/20 border border-cyan-500/40 flex items-center justify-center text-lg">💻</div>
+                                <div>
+                                    <h3 class="font-bold text-sm text-cyan-300">Coder Agent</h3>
+                                    <span class="text-[10px] text-slate-400">Full-Stack Code Generation</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">Writes production-ready code for backend routes, database models, and dynamic templates strictly within limits.</p>
+                        </div>
+
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex flex-col gap-3 interactive-card">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-600/20 border border-emerald-500/40 flex items-center justify-center text-lg">🔍</div>
+                                <div>
+                                    <h3 class="font-bold text-sm text-emerald-300">Debugger Agent</h3>
+                                    <span class="text-[10px] text-slate-400">Review & Error Prevention</span>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-300 leading-relaxed">Scans code implementation to verify database context safety, syntax accuracy, and asset dependencies.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 4: SETTINGS -->
+            <div id="view-settings" class="hidden flex-col gap-4 flex-1">
+                <div class="bg-[#1b1238]/80 backdrop-blur-xl border border-purple-500/30 p-6 rounded-2xl shadow-2xl interactive-card flex flex-col gap-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-purple-200 mb-1 flex items-center gap-2"><span>⚙️</span> Studio Configuration</h2>
+                        <p class="text-xs text-slate-400">Manage your LLM endpoint parameters, safety locks, and execution preferences.</p>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex items-center justify-between interactive-card">
+                            <div>
+                                <h3 class="font-bold text-xs text-slate-200">Active Model Engine</h3>
+                                <p class="text-[11px] text-slate-400">Mistral AI Small Latest (API Connected)</p>
+                            </div>
+                            <span class="text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-lg font-medium">Connected</span>
+                        </div>
+
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex items-center justify-between interactive-card">
+                            <div>
+                                <h3 class="font-bold text-xs text-slate-200">Strict 10-File Constraint Lock</h3>
+                                <p class="text-[11px] text-slate-400">Prevents agents from exceeding core structural boundaries.</p>
+                            </div>
+                            <span class="text-xs bg-purple-500/20 text-purple-300 border border-purple-500/30 px-3 py-1 rounded-lg font-semibold">Enabled</span>
+                        </div>
+
+                        <div class="bg-[#0d091b]/90 border border-purple-500/20 p-4 rounded-xl flex items-center justify-between interactive-card">
+                            <div>
+                                <h3 class="font-bold text-xs text-slate-200">Auto Database Context Creation</h3>
+                                <p class="text-[11px] text-slate-400">Automatically appends `db.create_all()` inside app context.</p>
+                            </div>
+                            <span class="text-xs bg-purple-500/20 text-purple-300 border border-purple-500/30 px-3 py-1 rounded-lg font-semibold">Active</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Script: Animations & LocalStorage Persistence -->
+    <script>
+        const socket = io();
+
+        // Page Load par saved projects ko localStorage se load karna
+        window.addEventListener('DOMContentLoaded', () => {
+            loadStoredProjects();
+        });
+
+        // Tab Switching Functionality
+        function switchTab(tabName) {
+            const views = ['studio', 'projects', 'agents', 'settings'];
+            views.forEach(v => {
+                const el = document.getElementById(`view-${v}`);
+                const nav = document.getElementById(`nav-${v}`);
+                if (v === tabName) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                    nav.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl bg-purple-600/20 text-purple-200 font-semibold text-sm border border-purple-500/30 shadow-inner transition-all duration-300 text-left";
+                } else {
+                    el.classList.remove('flex');
+                    el.classList.add('hidden');
+                    nav.className = "w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-400 hover:bg-white/5 hover:text-cyan-300 transition-all duration-300 text-sm font-medium text-left";
+                }
+            });
+
+            // Update Header Titles and styles based on tab
+            const titleEl = document.getElementById('header-title');
+            const subEl = document.getElementById('header-subtitle');
+            if (tabName === 'studio') {
+                titleEl.className = "text-base font-bold bg-gradient-to-r from-purple-300 via-indigo-200 to-cyan-300 bg-clip-text text-transparent glow-text flex items-center gap-2 tracking-wide";
+                titleEl.innerText = "Autonomous AI Multi-Agent Coding Studio";
+                subEl.innerText = "Describe your vibe & idea, and AI agents will code it together live.";
+            } else if (tabName === 'projects') {
+                titleEl.className = "text-base font-bold text-slate-100 flex items-center gap-2 tracking-wide";
+                titleEl.innerText = "Projects Management Hub";
+                subEl.innerText = "Browse and inspect generated full-stack applications.";
+            } else if (tabName === 'agents') {
+                titleEl.className = "text-base font-bold text-slate-100 flex items-center gap-2 tracking-wide";
+                titleEl.innerText = "Agent Workforce Directory";
+                subEl.innerText = "Review autonomous developer roles and operational prompts.";
+            } else if (tabName === 'settings') {
+                titleEl.className = "text-base font-bold text-slate-100 flex items-center gap-2 tracking-wide";
+                titleEl.innerText = "Studio Settings & Parameters";
+                subEl.innerText = "Configure API connections and security constraints.";
+            }
+        }
+
+        function startWorkflow() {
+            const prompt = document.getElementById('prompt').value;
+            const terminal = document.getElementById('terminal');
+            
+            if (!prompt.trim()) return;
+
+            terminal.innerHTML = `<span class="text-cyan-400">[System] Initializing multi-agent workflow...</span>`;
+            socket.emit('start_workflow', { prompt: prompt });
+        }
+
+        socket.on('workflow_log', function(data) {
+            const terminal = document.getElementById('terminal');
+            const colorClass = data.agent === 'Architect' ? 'text-purple-300 font-semibold' : 
+                               data.agent === 'Coder' ? 'text-cyan-300 font-semibold' : 
+                               data.agent === 'Debugger' ? 'text-emerald-300 font-semibold' : 'text-indigo-300 font-semibold';
+            
+            terminal.innerHTML += `<div class="${colorClass}">[${data.agent}]: ${data.message}</div>`;
+            terminal.scrollTop = terminal.scrollHeight;
+        });
+
+        socket.on('workflow_complete', function(data) {
+            const terminal = document.getElementById('terminal');
+            terminal.innerHTML += `<div class="text-cyan-300 font-bold mt-2 animate-pulse">[System] Project successfully generated and verified! 🎉</div>`;
+            
+            // Displaying final outputs on the interface terminal
+            terminal.innerHTML += `
+                <div class="mt-4 p-4 bg-[#140e2d] border border-purple-500/30 rounded-xl text-slate-200 flex flex-col gap-4 shadow-2xl interactive-card">
+                    <div>
+                        <h3 class="font-bold text-purple-300 text-base flex items-center gap-1.5">📐 Architect Blueprint:</h3>
+                        <pre class="whitespace-pre-wrap text-xs mt-1.5 p-3 bg-[#0b0717] rounded-lg border border-purple-500/20 text-purple-200">${escapeHtml(data.blueprint)}</pre>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-cyan-300 text-base flex items-center gap-1.5">💻 Generated Code:</h3>
+                        <pre class="whitespace-pre-wrap text-xs mt-1.5 p-3 bg-[#0b0717] rounded-lg border border-purple-500/20 text-cyan-100">${escapeHtml(data.code)}</pre>
+                    </div>
+                    
+                    <div>
+                        <h3 class="font-bold text-emerald-300 text-base flex items-center gap-1.5">🔍 Debugger Review:</h3>
+                        <pre class="whitespace-pre-wrap text-xs mt-1.5 p-3 bg-[#0b0717] rounded-lg border border-purple-500/20 text-emerald-200">${escapeHtml(data.review)}</pre>
+                    </div>
+                </div>
+            `;
+            terminal.scrollTop = terminal.scrollHeight;
+
+            // Save project to LocalStorage and prepend to grid
+            const userPrompt = document.getElementById('prompt').value;
+            const shortTitle = userPrompt.length > 35 ? userPrompt.substring(0, 32) + '...' : userPrompt;
+            
+            const projectData = {
+                title: shortTitle,
+                description: "Custom multi-agent application created live via prompt stream.",
+                badge: "AI Generated"
+            };
+
+            saveProjectToStorage(projectData);
+            appendProjectCard(projectData, true);
+        });
+
+        function saveProjectToStorage(project) {
+            let storedProjects = JSON.parse(localStorage.getItem('vibe_coder_projects')) || [];
+            storedProjects.unshift(project);
+            localStorage.setItem('vibe_coder_projects', JSON.stringify(storedProjects));
+        }
+
+        function loadStoredProjects() {
+            let storedProjects = JSON.parse(localStorage.getItem('vibe_coder_projects')) || [];
+            storedProjects.forEach(proj => {
+                appendProjectCard(proj, false);
+            });
+        }
+
+        function appendProjectCard(proj, prepend = false) {
+            const projectsGrid = document.getElementById('projects-grid');
+            const newProjectCard = document.createElement('div');
+            newProjectCard.className = "bg-[#0d091b]/90 border border-purple-500/30 p-4 rounded-xl flex flex-col justify-between gap-3 interactive-card animate-pulse";
+            newProjectCard.innerHTML = `
+                <div>
+                    <span class="text-[10px] bg-indigo-500/20 text-indigo-300 px-2.5 py-1 rounded-full font-semibold border border-indigo-500/30">${escapeHtml(proj.badge)}</span>
+                    <h3 class="font-bold text-sm text-slate-100 mt-2">${escapeHtml(proj.title)}</h3>
+                    <p class="text-xs text-slate-400 mt-1">${escapeHtml(proj.description)}</p>
+                </div>
+                <div class="flex justify-between items-center text-xs pt-2 border-t border-purple-900/40">
+                    <span class="text-emerald-400 font-medium">● Status: Verified</span>
+                    <span class="text-purple-300 font-mono">Multi-File App</span>
+                </div>
+            `;
+            if (prepend) {
+                projectsGrid.prepend(newProjectCard);
+            } else {
+                projectsGrid.appendChild(newProjectCard);
+            }
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+    </script>
+</body>
+</html>

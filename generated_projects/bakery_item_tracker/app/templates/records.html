@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Inventory Records{% endblock %}
+
+{% block content %}
+    <h2>Bakery Inventory Records</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Item</th>
+                <th>Type</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Last Updated</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.name }}</td>
+                <td>{{ item.type }}</td>
+                <td>{{ item.quantity }}</td>
+                <td>${{ "%.2f"|format(item.price) }}</td>
+                <td>{{ item.last_updated.strftime('%m/%d/%Y') }}</td>
+                <td>
+                    <form action="{{ url_for('main.update_record', id=item.id) }}" method="POST" style="display:inline;">
+                        <input type="number" name="quantity" value="{{ item.quantity }}" min="0" required>
+                        <input type="number" name="price" value="{{ item.price }}" step="0.01" min="0" required>
+                        <button type="submit" class="btn">Update</button>
+                    </form>
+                    <a href="{{ url_for('main.delete_record', id=item.id) }}" class="btn btn-danger">Delete</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

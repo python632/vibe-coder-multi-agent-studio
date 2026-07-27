@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block title %}Add Routine{% endblock %}
+
+{% block content %}
+    <h2>Add New Routine</h2>
+    <form method="POST" action="{{ url_for('main.add_record') }}">
+        <div>
+            <label for="activity">Activity:</label>
+            <input type="text" id="activity" name="activity" required>
+        </div>
+        <div>
+            <label for="start_time">Start Time:</label>
+            <input type="time" id="start_time" name="start_time" required>
+        </div>
+        <div>
+            <label for="end_time">End Time:</label>
+            <input type="time" id="end_time" name="end_time" required>
+        </div>
+        <div>
+            <label for="date">Date:</label>
+            <input type="date" id="date" name="date" required>
+        </div>
+        <div>
+            <label for="notes">Notes:</label>
+            <textarea id="notes" name="notes"></textarea>
+        </div>
+        <button type="submit">Add Routine</button>
+    </form>
+{% endblock %}
